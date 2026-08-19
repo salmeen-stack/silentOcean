@@ -1,8 +1,8 @@
-# Screenshot files
-*.png
-*.jpg
-*.jpeg
-*.gif
+# Screenshot files (timestamped screenshots)
+*_*.png
+*_*.jpg
+*_*.jpeg
+*_*.gif
 
 # OS files
 .DS_Store
