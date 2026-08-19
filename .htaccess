@@ -1,0 +1,99 @@
+# ==============================================================================
+# SILENT OCEAN LIMITED - PRODUCTION APACHE / LITESPEED SECURITY & SPEED CONFIG
+# ==============================================================================
+
+# 1. PREVENT DIRECTORY BROWSING & ACCESS TO HIDDEN FILES
+Options -Indexes
+ServerSignature Off
+
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "(^#.*#|\.(bak|config|sql|fla|psd|ini|log|sh|inc|swp|dist|env|git|jsonl))$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# 2. HTTP SECURITY HEADERS (PROTECTION AGAINST HACKING & ATTACKS)
+<IfModule mod_headers.c>
+    # Prevent MIME Sniffing attacks
+    Header set X-Content-Type-Options "nosniff"
+
+    # Prevent Clickjacking (disallow embedding in malicious iframes)
+    Header set X-Frame-Options "SAMEORIGIN"
+
+    # Enable browser XSS filter
+    Header set X-XSS-Protection "1; mode=block"
+
+    # Strict Referrer policy
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Restrict device sensor access
+    Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+
+    # Force HTTPS (HSTS - 1 Year)
+    # Header set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+</IfModule>
+
+# 3. GZIP / DEFLATE COMPRESSION (ACCELERATE INTERNET SPEED)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE image/x-icon
+    AddOutputFilterByType DEFLATE image/svg+xml
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/font-woff2
+    AddOutputFilterByType DEFLATE application/x-font-ttf
+</IfModule>
+
+# 4. BROWSER CACHING HEADERS (INSTANT PAGE RE-LOADS)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+
+    # HTML shell - short cache
+    ExpiresByType text/html "access plus 1 hour"
+
+    # CSS & JavaScript - 1 year (static cache)
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+
+    # Media frames, logos & portraits - 1 year immutable
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+
+    # Web Fonts
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(ico|pdf|flv|jpg|jpeg|png|gif|webp|js|css|swf|svg|woff|woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+
+# 5. BLOCK COMMON WEB EXPLOITS & MALICIOUS BOT PATTERNS
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Block malicious script injections in query string
+    RewriteCond %{QUERY_STRING} (eval\(|base64_decode|GLOBALS|_REQUEST|_ENV) [NC,OR]
+    RewriteCond %{QUERY_STRING} (<|%3C)([^s]*s)+cript.*(>|%3E) [NC,OR]
+    RewriteCond %{QUERY_STRING} (javascript:|<script|UNION.*SELECT) [NC]
+    RewriteRule .* - [F,L]
+</IfModule>

@@ -1,0 +1,16 @@
+{
+  "name": "Silent Ocean Limited",
+  "short_name": "SilentOcean",
+  "description": "Silent Ocean Limited — Premier Clearing & Forwarding, Air & Sea Freight Logistics connecting China, Dubai, India, Turkey, and USA to Tanzania.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F0A66",
+  "theme_color": "#0F0A66",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png"
+    }
+  ]
+}

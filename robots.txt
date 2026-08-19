@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /scratch/
+Disallow: /.git/
+Disallow: /.system_generated/
+
+Sitemap: https://silentocean.com/sitemap.xml
